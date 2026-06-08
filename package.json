@@ -12,14 +12,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/burakorkmez/expo-ecommerce.git"
+    "url": "git+https://github.com/dineshsonesha/NexCarT.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/burakorkmez/expo-ecommerce/issues"
+    "url": "https://github.com/dineshsonesha/NexCarT/issues"
   },
-  "homepage": "https://github.com/burakorkmez/expo-ecommerce#readme"
+  "homepage": "https://github.com/dineshsonesha/NexCarT#readme"
 }
