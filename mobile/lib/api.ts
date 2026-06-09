@@ -1,9 +1,10 @@
 import { useAuth } from "@clerk/clerk-expo";
 import axios from "axios";
 import { useEffect } from "react";
+import { Platform } from "react-native";
 
-// localhost will work in simulator
-const API_URL = "http://localhost:3000/api";
+// localhost works in iOS simulator, but Android emulator needs 10.0.2.2 to point to the host machine's localhost
+const API_URL = Platform.OS === "android" ? "http://10.0.2.2:3000/api" : "http://localhost:3000/api";
 
 // prod url will work in your physical device
 // const API_URL = "https://expo-ecommerce-th4ln.sevalla.app/api"

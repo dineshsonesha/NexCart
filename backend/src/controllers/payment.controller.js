@@ -71,8 +71,8 @@ export async function createPaymentIntent(req, res) {
 
     // create payment intent
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(total * 100), // convert to cents
-      currency: "usd",
+      amount: Math.round(total * 100), // convert to paisa
+      currency: "inr",
       customer: customer.id,
       automatic_payment_methods: {
         enabled: true,
@@ -87,10 +87,61 @@ export async function createPaymentIntent(req, res) {
       // in the webhooks section we will use this metadata
     });
 
-    res.status(200).json({ clientSecret: paymentIntent.client_secret });
+    res.status(200).json({ 
+      clientSecret: paymentIntent.client_secret,
+      paymentIntentId: paymentIntent.id
+    });
   } catch (error) {
     console.error("Error creating payment intent:", error);
     res.status(500).json({ error: "Failed to create payment intent" });
+  }
+}
+
+export async function confirmPayment(req, res) {
+  try {
+    const { paymentIntentId } = req.body;
+    
+    // Securely retrieve the payment intent directly from Stripe
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+
+    if (paymentIntent.status !== "succeeded") {
+      return res.status(400).json({ error: "Payment not successful" });
+    }
+
+    // Check if order already exists (prevent duplicates)
+    const existingOrder = await Order.findOne({ "paymentResult.id": paymentIntent.id });
+    if (existingOrder) {
+      return res.status(200).json({ message: "Order already exists", order: existingOrder });
+    }
+
+    const { userId, clerkId, orderItems, shippingAddress, totalPrice } = paymentIntent.metadata;
+
+    // Create the order
+    const order = await Order.create({
+      user: userId,
+      clerkId,
+      orderItems: JSON.parse(orderItems),
+      shippingAddress: JSON.parse(shippingAddress),
+      paymentResult: {
+        id: paymentIntent.id,
+        status: "succeeded",
+      },
+      totalPrice: parseFloat(totalPrice),
+    });
+
+    // Update product stock
+    const items = JSON.parse(orderItems);
+    for (const item of items) {
+      await Product.findByIdAndUpdate(item.product, {
+        $inc: { stock: -item.quantity },
+      });
+    }
+
+    console.log("Order confirmed manually:", order._id);
+    res.status(200).json({ success: true, order });
+  } catch (error) {
+    console.error("Error confirming payment:", error);
+    res.status(500).json({ error: "Failed to confirm payment" });
   }
 }
 

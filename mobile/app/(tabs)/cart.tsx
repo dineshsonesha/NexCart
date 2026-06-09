@@ -36,7 +36,7 @@ const CartScreen = () => {
 
   const cartItems = cart?.items || [];
   const subtotal = cartTotal;
-  const shipping = 10.0; // $10 shipping fee
+  const shipping = 10.0; // ₹10 shipping fee
   const tax = subtotal * 0.08; // 8% tax
   const total = subtotal + shipping + tax;
 
@@ -131,15 +131,26 @@ const CartScreen = () => {
 
         Alert.alert("Payment cancelled", presentError.message);
       } else {
-        Sentry.logger.info("Payment successful", {
-          total: total.toFixed(2),
-          itemCount: cartItems.length,
-        });
+        // Since we are running on localhost, Stripe webhooks cannot reach our backend.
+        // We manually confirm the payment and create the order here.
+        try {
+          await api.post("/payment/confirm", {
+            paymentIntentId: data.paymentIntentId,
+          });
 
-        Alert.alert("Success", "Your payment was successful! Your order is being processed.", [
-          { text: "OK", onPress: () => {} },
-        ]);
-        clearCart();
+          Sentry.logger.info("Payment successful", {
+            total: total.toFixed(2),
+            itemCount: cartItems.length,
+          });
+
+          Alert.alert("Success", "Your payment was successful! Your order is being processed.", [
+            { text: "OK", onPress: () => {} },
+          ]);
+          clearCart();
+        } catch (confirmError) {
+          console.error("Order confirmation failed:", confirmError);
+          Alert.alert("Notice", "Payment succeeded but order creation was delayed. Please check back later.");
+        }
       }
     } catch (error) {
       Sentry.logger.error("Payment failed", {
@@ -194,10 +205,10 @@ const CartScreen = () => {
                     </Text>
                     <View className="flex-row items-center mt-2">
                       <Text className="text-primary font-bold text-2xl">
-                        ${(item.product.price * item.quantity).toFixed(2)}
+                        ₹{(item.product.price * item.quantity).toFixed(2)}
                       </Text>
                       <Text className="text-text-secondary text-sm ml-2">
-                        ${item.product.price.toFixed(2)} each
+                        ₹{item.product.price.toFixed(2)} each
                       </Text>
                     </View>
                   </View>
@@ -264,7 +275,7 @@ const CartScreen = () => {
             </Text>
           </View>
           <View className="flex-row items-center">
-            <Text className="text-text-primary font-bold text-xl">${total.toFixed(2)}</Text>
+            <Text className="text-text-primary font-bold text-xl">₹{total.toFixed(2)}</Text>
           </View>
         </View>
 
