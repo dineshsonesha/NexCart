@@ -57,6 +57,11 @@ const useWishlist = () => {
     removeFromWishlist: removeFromWishlistMutation.mutate,
     isAddingToWishlist: addToWishlistMutation.isPending,
     isRemovingFromWishlist: removeFromWishlistMutation.isPending,
+    activeWishlistId: addToWishlistMutation.isPending 
+      ? addToWishlistMutation.variables 
+      : removeFromWishlistMutation.isPending 
+      ? removeFromWishlistMutation.variables 
+      : null,
   };
 };
 

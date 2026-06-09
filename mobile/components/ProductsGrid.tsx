@@ -20,10 +20,10 @@ interface ProductsGridProps {
 }
 
 const ProductsGrid = ({ products, isLoading, isError }: ProductsGridProps) => {
-  const { isInWishlist, toggleWishlist, isAddingToWishlist, isRemovingFromWishlist } =
+  const { isInWishlist, toggleWishlist, isAddingToWishlist, isRemovingFromWishlist, activeWishlistId } =
     useWishlist();
 
-  const { isAddingToCart, addToCart } = useCart();
+  const { isAddingToCart, addToCart, activeCartId } = useCart();
 
   const handleAddToCart = (productId: string, productName: string) => {
     addToCart(
@@ -57,9 +57,9 @@ const ProductsGrid = ({ products, isLoading, isError }: ProductsGridProps) => {
           className="absolute top-3 right-3 bg-black/30 backdrop-blur-xl p-2 rounded-full"
           activeOpacity={0.7}
           onPress={() => toggleWishlist(product._id)}
-          disabled={isAddingToWishlist || isRemovingFromWishlist}
+          disabled={(isAddingToWishlist || isRemovingFromWishlist) && activeWishlistId === product._id}
         >
-          {isAddingToWishlist || isRemovingFromWishlist ? (
+          {(isAddingToWishlist || isRemovingFromWishlist) && activeWishlistId === product._id ? (
             <ActivityIndicator size="small" color="#FFFFFF" />
           ) : (
             <Ionicons
@@ -92,9 +92,9 @@ const ProductsGrid = ({ products, isLoading, isError }: ProductsGridProps) => {
             className="bg-primary rounded-full w-8 h-8 items-center justify-center"
             activeOpacity={0.7}
             onPress={() => handleAddToCart(product._id, product.name)}
-            disabled={isAddingToCart}
+            disabled={isAddingToCart && activeCartId === product._id}
           >
-            {isAddingToCart ? (
+            {isAddingToCart && activeCartId === product._id ? (
               <ActivityIndicator size="small" color="#121212" />
             ) : (
               <Ionicons name="add" size={18} color="#121212" />

@@ -69,6 +69,13 @@ const useCart = () => {
     isUpdating: updateQuantityMutation.isPending,
     isRemoving: removeFromCartMutation.isPending,
     isClearing: clearCartMutation.isPending,
+    activeCartId: addToCartMutation.isPending 
+      ? addToCartMutation.variables?.productId 
+      : updateQuantityMutation.isPending 
+      ? updateQuantityMutation.variables?.productId 
+      : removeFromCartMutation.isPending 
+      ? removeFromCartMutation.variables 
+      : null,
   };
 };
 export default useCart;
